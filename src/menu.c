@@ -9135,8 +9135,9 @@ static int gb_fail_hit(float x, float y);
 static int gb_taken_hit(float x, float y);
 static void viewer_pointer(menu_state *m, int btn, int phase, float x, float y);
 /* A swipe up or down on a list that scrolls (EXTRAS, GRAPHICS, the OPTION pages with more rows than fit): the list moves with the finger. A touch
- * there that hardly moves is a tap where it began, when the finger comes off (so a swipe begun on a chip changes nothing). */
-static struct { void *id; int on, moved, first0, n; float x0, y0; } OSW;
+ * there that hardly moves is a tap where it began, when the finger comes off (so a swipe begun on a chip changes nothing). A drag on the scroll
+ * bar moves its thumb with the finger instead (the list the other way). */
+static struct { void *id; int on, moved, first0, n, bar; float x0, y0; } OSW;
 static int optl_scroll_n(menu_state *m) {
   orow r[EXTRAS_N > 16 ? EXTRAS_N : 16];
   const int n = m->screen == MENU_EXTRAS ? extras_rows(m, r) : m->screen == MENU_GRAPHICS ? graphics_rows(m, r) : m->screen == MENU_OPTION ? option_rows(m, r) : 0;
@@ -9150,6 +9151,7 @@ static int optl_swipe(menu_state *m, void *id, int phase, float x, float y) {
     const float top = OPTL_Y0 - 0.5f * OPTL_DY, bottom = top + OPTL_DY * (float)OPTL_SHOWN;
     if (!n || y < top || y >= bottom || x >= 640.0f) return 0;
     OSW.id = id, OSW.on = 1, OSW.moved = 0, OSW.first0 = optl_first, OSW.n = n, OSW.x0 = x, OSW.y0 = y;
+    OSW.bar = x >= 600.0f; /* (on the scroll bar, draw_optlist's at 612: its thumb follows the finger, the other way from the list) */
     return 1;
   }
   if (!OSW.on || id != OSW.id) return 0;
@@ -9157,7 +9159,8 @@ static int optl_swipe(menu_state *m, void *id, int phase, float x, float y) {
   if (phase == TOUCH_MOVED) {
     if (!OSW.moved && fabsf(d) > 8.0f) OSW.moved = 1;
     if (OSW.moved) {
-      int f = OSW.first0 - (int)lroundf(d / OPTL_DY);
+      const float bar_h = OPTL_DY * (float)OPTL_SHOWN - 4.0f; /* (draw_optlist's bar: the whole list over its height) */
+      int f = OSW.bar ? OSW.first0 + (int)lroundf(d * (float)OSW.n / bar_h) : OSW.first0 - (int)lroundf(d / OPTL_DY);
       f = f < 0 ? 0 : f > OSW.n - OPTL_SHOWN ? OSW.n - OPTL_SHOWN : f;
       if (f != optl_first) snd_menu(SND_CURSOR);
       optl_first = f, optl_hold = optl_hold ? optl_hold : 1;
