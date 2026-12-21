@@ -92,6 +92,8 @@
 - **Gas and brake bound to an unplugged wheel no longer hold the car back (issue 151).** A pedal bound to a wheel that isn't connected read
   as half pressed, so a keyboard player drove with half the brake on. An Xbox pad is also no longer listed as a wheel (its rumble made it look
   like one), so its stick and triggers don't also move the WHEEL AXIS bindings.
+- **Japan version: missing menu pictures after updating fixed (issue 155).** Updating one version after building the other left out
+  some of its menu pictures (the ghost battle's buttons and titles, for example). Run the setup again: it remakes them in seconds.
 - **Android setup: "the APK would be 4.0 GB" fixed.** When the arcade game's own files had been copied into the PC build's `data` folder,
   the app packed them too and went past Android's 4 GB. It now leaves them out and says how many it skipped (they can be deleted).
 - Setup no longer stops with "Access is denied" when the game sits one folder below a drive's root (it looked through every folder on the drive, Windows' own included).

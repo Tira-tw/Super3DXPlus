@@ -3,7 +3,8 @@
 
 The player (src/anm.c extra_load) reads it after menu.bin: same sprite table ("WMN3", count, then id / w / h / zsize / pixels), no
 animations. A sprite whose id menu.bin already has takes its place ("extras win"); the others are added. Without the file, or a
-sprite, menu.c falls back to its drawn discs and text.
+sprite, menu.c falls back to its drawn discs and text. It is checked against the menu.bin beside it, which must be the same version's: an update
+(build.py seed_work_data) puts the build's own there first. (Changed with that, issue 155: every build makes this file again on its next update.)
 
   EX_DISC_BASE + k   the selectors' discs (256 x 256, in the mode discs' style, tools/vsdiscs.py): the pictogram box and title
   EX_TITLE_BASE + k  the selectors' top bar titles (512 x 64, the arcade's title layout, tools/headline.py)

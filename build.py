@@ -908,6 +908,22 @@ def refresh(game, target, opt, jobs, steps=()):
     build_exe(target, None, opt, jobs)
 
 
+def seed_work_data(data, redo):
+    """before an update's quick steps: the work folder (data/, which the last full conversion left, maybe the other version's) given this build's own
+    menu.bin, which extrapack.py checks its pictures against, and its own copies of what the steps write (a folder like sound/ is copied back whole).
+    With the Export version's there, a Japan update left out the Japan pictures the Export menu.bin has (issue 155)."""
+    work = os.path.join(ROOT, "data")
+    os.makedirs(work, exist_ok=True)
+    names = {"menu.bin"} | {f for s in redo for f in STEP_ONLY[s][1]}
+    for f in sorted(names):
+        src, dst = os.path.join(data, f), os.path.join(work, f)
+        if os.path.isdir(src):
+            shutil.rmtree(dst, ignore_errors=True)
+            shutil.copytree(src, dst)
+        elif os.path.isfile(src):
+            shutil.copy2(src, dst)
+
+
 def drop_gemballa(data):
     """the Gemballa cars' packs out of an Export build's data folder (tools/pipeline.py drop_gemballa)"""
     import pipeline as pl
@@ -1229,6 +1245,7 @@ def wizard(folder, opt, jobs, full=False, gem_arg=None):
     cmd = [sys.executable, os.path.abspath(__file__), "refresh" if can_update else "all", game, "--target", target, "-O" + opt, "-j", str(jobs)]
     if can_update and redo:
         cmd += ["--steps", ",".join(redo)]
+        seed_work_data(os.path.join(dest, "data"), redo)
     try:
         rc = run_logged(cmd, log, None if can_update else DATA_WEIGHTS, "building")
     except KeyboardInterrupt:
