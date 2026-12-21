@@ -742,8 +742,9 @@ static void q_submit_as(ghost_query *q, const served *sv) {
   if (r->won) w->coins = w->crown ? (w->crowns == 0xff ? 10 : 3) : w->rematch_done ? 2 : 1;
   c->coins = w->coins_total = clampi(c->coins + w->coins, 0, GHOST_COINS_MAX);
   cards_save();
-  fprintf(stderr, "ghosts: %s by %d m: %d coin(s), %d in all; gauge %d + %d%s%s%s\n", r->won ? "won" : "lost", r->metres, w->coins, w->coins_total, w->gauge0,
-          w->points, w->levels ? ", a part" : "", w->crown ? ", the crown" : "", w->kept || r->tutorial ? "" : ", no run kept");
+  fprintf(stderr, "ghosts: %s by %d m: %d coin(s), %d in all; gauge %d + %d%s%s%s (dress %d%s%s, level %d against %d%s%s%s)\n", r->won ? "won" : "lost", r->metres,
+          w->coins, w->coins_total, w->gauge0, w->points, w->levels ? ", a part" : "", w->crown ? ", the crown" : "", w->kept || r->tutorial ? "" : ", no run kept",
+          me->dress, gem ? ", gem" : "", r35 ? ", no parts" : "", lv, rlv, r->rematch ? ", re-match" : "", crown_race ? ", crown" : "", r->tutorial ? ", tutorial" : "");
 }
 
 
