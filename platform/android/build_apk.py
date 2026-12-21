@@ -320,16 +320,39 @@ def build_prebuilt(sdk, out_apk, pkg, embed, keystore, work, icon):
     return out_apk
 
 
+# the arcade game's own data (the Japan and Export versions' data folders) that the port's converted data never has, by its path in the data folder:
+# copied into a build's data folder by hand it doubled the APK past Android's 4 GB ("the APK would be 4.0 GB"), and the game does not read it.
+# (The port's music is flat in sound/bgm, its sound effects at the top of sound/; the arcade's are in the folders below.)
+ARCADE_ONLY = {"anime", "anime-cn", "anime-us", "audio.lua", "car", "car_height.lua", "car_light.lua", "car_list.lua", "car_list2.lua", "car_sample.lua",
+               "changewheel", "characar", "clipplane", "config.lua", "config.lua.original", "coursearrow", "effect", "effect_config.lua", "fukuoka",
+               "game_config.lua", "graphic", "hakone", "lua_common", "map_list.lua", "menu", "menu3d", "minimap", "movie", "movie-cn", "movie-us", "nagoya",
+               "oosaka", "orvis.lua", "other_stage", "othercar", "otherlight", "shader", "sprite", "sprite-cn", "sprite-us", "stage_common",
+               "stage_load_pre.lua", "system", "target", "test", "tokyo", "wheel", "wheel_list.lua",
+               "sound/race_se", "sound/system_se", "sound/bgm/attract", "sound/bgm/maxi1", "sound/bgm/maxi2", "sound/bgm/maxi3", "sound/bgm/maxi3dx",
+               "sound/bgm/maxi3plus", "sound/bgm/r", "sound/bgm/test", "carconfig/yt_DummyArgs.txt"}
+
+
 def embed_files(embed):
-    """(path, name in the APK) of the data folder's files that go inside the app"""
+    """(path, name in the APK) of the data folder's files that go inside the app: not the saves, the PC's movies and logs, or the arcade's own
+    files copied into it (ARCADE_ONLY)"""
     skip_dirs = {"save", "save-run"}
+    arcade = 0
     for dp, dn, fn in os.walk(embed):
-        dn[:] = sorted(d for d in dn if d not in skip_dirs)
+        rel = os.path.relpath(dp, embed).replace(os.sep, "/")
+        at = lambda name: name if rel == "." else rel + "/" + name
+        for d in [d for d in dn if at(d) in ARCADE_ONLY]:
+            arcade += sum(len(f) for _, _, f in os.walk(os.path.join(dp, d)))
+        dn[:] = sorted(d for d in dn if d not in skip_dirs and at(d) not in ARCADE_ONLY)
         for f in sorted(fn):
+            if at(f) in ARCADE_ONLY:
+                arcade += 1
+                continue
             if f.endswith((".wmv", ".log", ".part")):
                 continue
             full = os.path.join(dp, f)
-            yield full, "assets/wmmt/" + os.path.relpath(full, embed).replace(os.sep, "/")
+            yield full, "assets/wmmt/" + at(f)
+    if arcade:
+        say("  left out %d files of the arcade game's own that are in %s (the game does not use them: they can be deleted)" % (arcade, embed))
 
 
 def build(sdk, jdk, out_apk, pkg=None, label=None, embed=None, vulkan=True, keystore=None, work=None, jobs=None, android_jar=None, icon=None,
