@@ -38,7 +38,7 @@ on. With them on, no port forwarding is needed, and ghost battles and time attac
 
 **How do I update?** Just run the setup again. Most updates take a few minutes and never touch your saves.
 
-**Can I import my card data from TeknoParrot?** Yes! You can import YACardEmu save data using `
+**Can I import my card data from TeknoParrot?** Yes! You can import YACardEmu save data using `card-import.bat` or `card-import.sh` once your game is built.
 
 **Something broke!** Open an [issue](https://github.com/smolderyguest/Super3DXPlus/issues) and attach the log: `log.txt` in the game's save folder
 (after a crash, `log-prev.txt`), or the setup's in `build/logs/`.
