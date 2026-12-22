@@ -767,9 +767,10 @@ CORE_SAME = (
 )
 # The same for a core newer than CORE_NOW (CORE_NOW's entries above stay as they are: changing it would bring back the old builds' upgrades):
 # a build-info.json whose core is one of CORE_SAME_TODAY's keeps its data while the tools' core is CORE_TODAY.
-CORE_TODAY = "87e5884c93bcf57392f0e05768cf45b942c350ff151174c01a0d070a2b7e4391"  # (core_hash() of these tools; tools/test/check_core.py says when it is stale)
+CORE_TODAY = "b0b0886389ac3caabfa23944c3e003412e379274b2839c34292b0a749b721806"  # (core_hash() of these tools; tools/test/check_core.py says when it is stale)
 CORE_SAME_TODAY = (
     "5e3abfd014563455ba1b09495b9ca50eb8088e79429e9d63b1fac22b43ef3d30",  # 1.3.0: since then the faster conversion (steps side by side, the menu's pictures read once, its packing on every core; pipeline.py, menupack.py) and the fonts' fallback (sysdeps.py, infopage.py): every data file the same, compared byte for byte
+    "87e5884c93bcf57392f0e05768cf45b942c350ff151174c01a0d070a2b7e4391",  # 1.3.1: since then the gem cars' gull wing doors (scene.py names the doors' transforms, which only their gullanm_body.igb have, read by nothing before, and reads Cg source car programs only when pack_cars.py asks, for its own steps; pack.py's door group; three ids more in jpids.json, the code's; weartexts.py's gull_texts.txt, which only extrapack.py reads): every data file the same; the cars and extras steps redone (pack_cars.py, extrapack.py)
 )
 # Step fingerprints whose output is the same as today's step's (compared byte for byte): a build made with them does not redo the step
 STEP_SAME = {}  # (1.3.0's car packs differ from today's: today's have the black name plates)

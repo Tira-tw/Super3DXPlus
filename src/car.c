@@ -2046,7 +2046,7 @@ static void read_oncomer(car_state *c) {
   }
 }
 
-static void ghost_map(car_state *c);
+static void rival_map(car_state *c);
 /* The rivals (CSeq::GetInfoRivalCarDisp, rivals 1..): off the road (out of reach) it says so. */
 static void read_rival(car_state *c) {
   for (int i = 0; i < CAR_RIVALS; ++i) {
@@ -2281,6 +2281,7 @@ static void first_frame(car_state *c) {
   read_race(&c->race);
   c->manual = P.manual;
   c->race.ghost_map = 0;
+  memset(c->race.rival_map, 0, sizeof c->race.rival_map);
   c->gear = P.manual ? 2 : 1;
   { /* the gear SetFirstPos chose (CTransmission::SetFirst): the one the countdown asks for */
     int g = (int)M32(P.m + M_ENGINE + 0x3c);
@@ -2471,7 +2472,7 @@ void car_update(car_state *c, const car_input *in) {
   read_rival(c);
   rival_impacts(c);
   read_race(&c->race);
-  ghost_map(c);
+  rival_map(c);
   read_se(&c->se);
   c->camfx[0] = MF(P.m + 0xb60 + 8), c->camfx[1] = MF(P.m + 0xb60 + 0xc);
   c->camfx[2] = MF(P.m + 0xb60 + 0x14), c->camfx[3] = MF(P.m + 0xb60 + 0x18);
@@ -2578,29 +2579,38 @@ void car_update(car_state *c, const car_input *in) {
   }
 }
 
-/* A ghost battle's ghost on the minimap (the green arrow of car_icon): Get2DInfoMap's place is the machine's times a scale, so the ghost's is its
- * car's place times the scale that turns the player's car's place into the player's; its heading the player's turned by the yaw between them.
- * Only while the ghost's car is near enough to be drawn (read_rival), which the minimap's few hundred metres are within. */
-static void ghost_map(car_state *c) {
+/* The rivals on the minimap (car_icon's arrows: a ghost battle's ghost the green one, the others the arcade's pink, issue 152): Get2DInfoMap's place is
+ * the machine's times a scale, so a rival's is its car's place times the scale that turns the player's car's place into the player's; its heading the
+ * way it moved on the map. Only while its car is near enough to be drawn (read_rival), which the minimap's few hundred metres are within. */
+static void rival_map(car_state *c) {
   car_race *r = &c->race;
   static float k;
-  const float *B = c->body, *G = c->rival_body[0];
+  const float *B = c->body;
   if (fabsf(B[12]) > 200.0f) k = r->map_x / B[12];
   else if (fabsf(B[14]) > 200.0f) k = r->map_z / B[14];
-  r->ghost_map = P.tg && c->rival_shown[0] && k != 0.0f;
   /* its heading: the way it moved on the map (the arrow's tip along -sin, -cos of the angle, as the player's), kept while it stands */
-  static float px, pz;
-  static int had;
-  if (!r->ghost_map) { had = 0; return; }
-  const float x = k * G[12], z = k * G[14], dx = x - px, dz = z - pz;
-  if (!had || dx * dx + dz * dz > 4.0f) {
-    if (had) r->ghost_map_angle = atan2f(-dx, -dz);
-    else r->ghost_map_angle = r->map_angle;
-    px = x, pz = z, had = 1;
+  static float px[CAR_RIVALS], pz[CAR_RIVALS];
+  static int had[CAR_RIVALS];
+  for (int i = 0; i < CAR_RIVALS; ++i) {
+    const float *G = c->rival_body[i];
+    r->rival_map[i] = c->rival_shown[i] && k != 0.0f;
+    if (!r->rival_map[i]) {
+      had[i] = 0;
+      continue;
+    }
+    const float x = k * G[12], z = k * G[14], dx = x - px[i], dz = z - pz[i];
+    if (!had[i] || dx * dx + dz * dz > 4.0f) {
+      if (had[i]) r->rival_map_angle[i] = atan2f(-dx, -dz);
+      else r->rival_map_angle[i] = r->map_angle;
+      px[i] = x, pz[i] = z, had[i] = 1;
+    }
+    r->rival_map_x[i] = x, r->rival_map_z[i] = z;
   }
-  r->ghost_map_x = x, r->ghost_map_z = z;
+  r->ghost_map = P.tg && r->rival_map[0];
+  const float *G = c->rival_body[0];
+  if (!r->ghost_map) return;
   static int logged;
   if (getenv("MT3DX_GHOST_MAPLOG") && logged++ % 60 == 0)
-    fprintf(stderr, "ghost map: ghost heading %.2f %.2f me %.2f %.2f; scale %.4f me %.0f %.0f ghost %.0f %.0f apart %.0f gap %.1f m; me yaw %.2f map angle %.2f\n", (double)-sinf(r->ghost_map_angle), (double)-cosf(r->ghost_map_angle), (double)-sinf(r->map_angle), (double)-cosf(r->map_angle), (double)k, (double)B[12], (double)B[14], (double)G[12], (double)G[14],
+    fprintf(stderr, "ghost map: ghost heading %.2f %.2f me %.2f %.2f; scale %.4f me %.0f %.0f ghost %.0f %.0f apart %.0f gap %.1f m; me yaw %.2f map angle %.2f\n", (double)-sinf(r->rival_map_angle[0]), (double)-cosf(r->rival_map_angle[0]), (double)-sinf(r->map_angle), (double)-cosf(r->map_angle), (double)k, (double)B[12], (double)B[14], (double)G[12], (double)G[14],
             (double)hypotf(G[12] - B[12], G[14] - B[14]), (double)r->gap, (double)atan2f(B[8], B[10]), (double)r->map_angle);
 }
