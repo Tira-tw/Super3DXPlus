@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Android setup in Termux (issue 165): Unicorn loads, and the app's Vulkan part compiles.** Newer Termux builds of Python could not find
+  the Unicorn library the setup compiled, and the setup then blamed the game's version; it now links the library and says what really failed.
+  It also installs the Vulkan headers the app needs.
+
 ## 1.3.2
 
 **Versus: still protocol 182**: it races 1.3.1. Updating redoes the setup's car and extras steps (the Gemballa doors), which takes a minute or two.
